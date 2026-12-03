@@ -23,6 +23,16 @@ env:
     libssl-dev libelf-dev cpio kmod python3 ccache wireless-regdb
 
 jobs:
+  # the packing scripts' own tests (stdlib only): a minute, and the image below
+  # is not packed by scripts that fail them
+  boot-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: python3 -m unittest discover -s boot/tests -v
+
   kernel:
     runs-on: ubuntu-24.04
     container: ubuntu:26.04
@@ -88,7 +98,7 @@ jobs:
     # the recovery image, the same for every Station: shim + DTB + kernel +
     # the public initramfs (busybox, kexec, init, the firmware-needing drivers
     # as modules; the firmware itself comes from each Station's own Android)
-    needs: [kernel, userspace]
+    needs: [boot-tests, kernel, userspace]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
